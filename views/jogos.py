@@ -4,6 +4,7 @@ import streamlit as st
 from core import db
 from core.analytics import game_theory as gt
 from views.common import ai_panel, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("♟️ Teoria dos jogos: cooperar ou ceder?")
@@ -11,13 +12,13 @@ note("Do <b>Dilema do Prisioneiro</b> (aceitar é dominante → apaziguamento) �
      "superior se houver confiança). Use os exemplos do webinar ou modele a sua própria situação "
      "(ex.: consórcio com concorrentes para um 2.º fornecedor, resposta conjunta de associação setorial).")
 
-preset = st.selectbox("Exemplo", list(gt.PRESETS))
+preset = st.selectbox("Exemplo", list(gt.PRESETS), help=HELP["jogo_preset"])
 g0 = gt.PRESETS[preset]
 c1, c2 = st.columns(2)
-rp = c1.text_input("Jogador linha", g0.row_player)
-cp = c2.text_input("Jogador coluna", g0.col_player)
-s1 = c1.text_input("Estratégia 1 (cooperar)", g0.row_strats[0])
-s2 = c2.text_input("Estratégia 2 (não cooperar)", g0.row_strats[1])
+rp = c1.text_input("Jogador linha", g0.row_player, help=HELP["jogo_jog"])
+cp = c2.text_input("Jogador coluna", g0.col_player, help=HELP["jogo_jog"])
+s1 = c1.text_input("Estratégia 1 (cooperar)", g0.row_strats[0], help=HELP["jogo_s1"])
+s2 = c2.text_input("Estratégia 2 (não cooperar)", g0.row_strats[1], help=HELP["jogo_s2"])
 
 st.markdown(f"##### Ganhos (linha = **{rp}**, coluna = **{cp}**)")
 cells = {}
@@ -27,8 +28,8 @@ for i, si in enumerate((s1, s2)):
         with grid[j]:
             a, b = g0.payoffs[(i, j)]
             cc = st.columns(2)
-            x = cc[0].number_input(f"{rp}: {si} / {cp}: {sj} → {rp}", value=float(a), key=f"{preset}{i}{j}a")
-            y = cc[1].number_input(f"→ {cp}", value=float(b), key=f"{preset}{i}{j}b")
+            x = cc[0].number_input(f"{rp}: {si} / {cp}: {sj} → {rp}", value=float(a), key=f"{preset}{i}{j}a", help=HELP["jogo_payoff"])
+            y = cc[1].number_input(f"→ {cp}", value=float(b), key=f"{preset}{i}{j}b", help=HELP["jogo_payoff"])
             cells[(i, j)] = (x, y)
 
 g = gt.Game(rp, cp, [s1, s2], [s1, s2], cells)

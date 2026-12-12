@@ -3,7 +3,8 @@ import streamlit as st
 
 from core import collector, db
 from core.sources import sanctions
-from views.common import note, watchlist_selector
+from views.common import guide, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🛡️ Triagem de contrapartes (sanções)")
@@ -11,6 +12,7 @@ note("Triagem <b>indicativa</b> de fornecedores, clientes, bancos, navios ou pes
      "<b>OFAC SDN</b> e não-SDN (EUA) e <b>UK Sanctions List</b> (fonte única do Reino Unido desde 28/01/2026). "
      "Com <code>OPENSANCTIONS_API_KEY</code> inclui UE, ONU e dezenas de outras listas. "
      "Uma correspondência exige verificação manual — não substitui o processo de compliance.")
+guide("triagem")
 
 meta = db.sanctions_meta()
 c1, c2 = st.columns([3, 1])
@@ -23,14 +25,14 @@ if c2.button("🔄 Atualizar listas"):
         st.warning(e)
     st.rerun()
 
-names_txt = st.text_area("Entidades (uma por linha)", height=140, placeholder="Fornecedor X Ltd\nBanco Y\nNavio Z")
-up = st.file_uploader("…ou carregar lista (CSV/XLSX com coluna de nomes)", type=["csv", "xlsx"])
+names_txt = st.text_area("Entidades (uma por linha)", height=140, placeholder="Fornecedor X Ltd\nBanco Y\nNavio Z", help=HELP["tri_nomes"])
+up = st.file_uploader("…ou carregar lista (CSV/XLSX com coluna de nomes)", type=["csv", "xlsx"], help=HELP["tri_file"])
 names = [n.strip() for n in names_txt.splitlines() if n.strip()]
 if up is not None:
     df = pd.read_excel(up) if up.name.endswith("xlsx") else pd.read_csv(up, sep=None, engine="python")
-    col = st.selectbox("Coluna com os nomes", list(df.columns))
+    col = st.selectbox("Coluna com os nomes", list(df.columns), help=HELP["tri_col"])
     names += df[col].dropna().astype(str).tolist()
-thr = st.slider("Limiar de semelhança", 70, 100, 88)
+thr = st.slider("Limiar de semelhança", 70, 100, 88, help=HELP["tri_thr"])
 if st.button("Triar", type="primary", disabled=not names):
     hits = sanctions.screen(names, db.sanctions_df(), thr)
     try:

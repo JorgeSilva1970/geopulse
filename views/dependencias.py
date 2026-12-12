@@ -7,22 +7,24 @@ import streamlit as st
 from core import db, templates
 from core.analytics import dependencies as dep
 from core.countries import GROUPS, label, name, options
-from views.common import ai_panel, note, watchlist_selector
+from views.common import guide, ai_panel, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🔗 Dependências & chokepoints")
 note("Aplica os critérios <b>GeoDep</b> (C1 concentração dos fornecedores, C2 concentração mundial, "
      "C3 não-substituibilidade, C4 persistência) e simula o <b>poder de estrangulamento</b>: a perda cresce de forma "
      "<b>não-linear</b> com a quota controlada e a falta de substitutos (elasticidade σ).")
+guide("dependencias")
 
 with st.sidebar:
     sigma = st.slider("Elasticidade de substituição σ", 1.1, 10.0, 3.0, 0.1,
-                      help="σ baixo = fornecedores pouco substituíveis (chips avançados, terras raras); σ alto = commodities.")
+                      help=HELP["dep_sigma"])
 
 tab_i, tab_e, tab_c = st.tabs(["📥 Dependências de importação", "📤 Dependências de exportação", "✂️ Simular corte"])
 
 def load(sheet: str, key: str) -> pd.DataFrame:
-    up = st.file_uploader(f"Carregar {sheet} (xlsx/csv)", type=["xlsx", "csv"], key=f"up_{key}")
+    up = st.file_uploader(f"Carregar {sheet} (xlsx/csv)", type=["xlsx", "csv"], key=f"up_{key}", help=HELP["dep_file"])
     if up is not None:
         try:
             st.session_state[key] = templates.read_upload(up, sheet)
@@ -30,8 +32,13 @@ def load(sheet: str, key: str) -> pd.DataFrame:
             st.error(f"Erro: {exc}")
     if key not in st.session_state:
         st.session_state[key] = pd.DataFrame(templates.SHEETS[sheet]["example"], columns=templates.SHEETS[sheet]["cols"])
+    st.caption("ℹ️ " + HELP["dep_editor"].split("\n")[0])
     return st.data_editor(st.session_state[key], num_rows="dynamic", width="stretch", key=f"ed_{key}",
-                          column_config={"pais": st.column_config.SelectboxColumn("país (ISO3)", options=options())})
+                          column_config={"pais": st.column_config.SelectboxColumn("país (ISO3)", options=options(), help="Código ISO3 do país (PRT, CHN, USA…)."),
+                                         "valor": st.column_config.NumberColumn("valor", help="Valor anual em €."),
+                                         "hhi_mundial": st.column_config.NumberColumn("hhi_mundial", help="C2: concentração das exportações mundiais do produto (0–1). >0,4 = concentrado."),
+                                         "racio_imp_exp": st.column_config.NumberColumn("racio_imp_exp", help="C3: importações ÷ exportações do produto pelo seu país. >1 = não substituível internamente."),
+                                         "produto": st.column_config.TextColumn("produto", help="Produto ou componente (idealmente com código HS).")})
 
 with tab_i:
     st.download_button("⬇️ Modelos (ZIP)", templates.templates_zip(), "GeoPulse_modelos.zip", "application/zip", key="zip1")
@@ -78,8 +85,8 @@ with tab_c:
     k1, k2 = st.columns(2)
     st.session_state.setdefault("ck_w", 0.85)
     st.session_state.setdefault("ck_s", 1.8)
-    w = k1.slider("ω — quota controlada pelo país/fornecedor dominante", 0.05, 0.98, step=0.01, key="ck_w")
-    sg = k2.slider("σ — substituibilidade", 1.1, 10.0, step=0.1, key="ck_s")
+    w = k1.slider("ω — quota controlada pelo país/fornecedor dominante", 0.05, 0.98, step=0.01, key="ck_w", help=HELP["ck_w"])
+    sg = k2.slider("σ — substituibilidade", 1.1, 10.0, step=0.1, key="ck_s", help=HELP["ck_s"])
     inc = dep.chokepoint_cost_increase(w, sg)
     inc10 = dep.chokepoint_cost_increase(max(w - 0.10, 0), sg)
     m1, m2, m3 = st.columns(3)
@@ -93,9 +100,9 @@ with tab_c:
                     .add_vline(x=0.5, line_dash="dot", annotation_text="DiversifyEU 50%")
                     .add_scatter(x=[w], y=[min(100 * inc, 500)], mode="markers", marker=dict(size=14, color="#e4572e"), name="posição atual"),
                     width="stretch")
-    grp = st.selectbox("Corte por coligação pré-definida (opcional)", ["—"] + list(GROUPS))
+    grp = st.selectbox("Corte por coligação pré-definida (opcional)", ["—"] + list(GROUPS), help=HELP["cut_grp"])
     pre = GROUPS.get(grp, ["CHN"])
-    who = st.multiselect("Países que cortam o abastecimento", options(), default=pre, format_func=label)
+    who = st.multiselect("Países que cortam o abastecimento", options(), default=pre, format_func=label, help=HELP["cut_who"])
     if "dep_imp" in st.session_state and who:
         base = st.session_state["dep_imp"].copy()
         base["valor"] = pd.to_numeric(base["valor"], errors="coerce").fillna(0)

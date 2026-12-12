@@ -8,6 +8,7 @@ from core.ai import agent
 from core.analytics import scenarios as sc
 from core.analytics.power import STRATEGIES
 from views.common import note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🧩 Cenários & opções estratégicas")
@@ -16,17 +17,18 @@ note("Matriz 2×2 de cenários geoeconómicos (por omissão, os futuros do slide
      "<b>robusta</b> (valor esperado, pior caso e arrependimento mínimo).")
 
 c1, c2 = st.columns(2)
-xa = c1.text_input("Eixo X", sc.DEFAULT_AXES["x"][0])
-ya = c2.text_input("Eixo Y", sc.DEFAULT_AXES["y"][0])
+xa = c1.text_input("Eixo X", sc.DEFAULT_AXES["x"][0], help=HELP["cen_x"])
+ya = c2.text_input("Eixo Y", sc.DEFAULT_AXES["y"][0], help=HELP["cen_y"])
 
+st.caption("ℹ️ " + HELP["cen_editor"])
 key = f"scen_{wl.id}"
 if key not in st.session_state:
     st.session_state[key] = pd.DataFrame([{"quadrante": f"X {'alto' if x else 'baixo'} / Y {'alto' if y else 'baixo'}",
                                            "nome": v["nome"], "descricao": v["descricao"], "prob": v["prob"],
                                            "impacto": v["impacto"]} for (x, y), v in sc.DEFAULT_SCENARIOS.items()])
 scen = st.data_editor(st.session_state[key], width="stretch", hide_index=True, key=f"ed_{key}",
-                      column_config={"prob": st.column_config.NumberColumn("Probabilidade", min_value=0.0, max_value=1.0, step=0.05),
-                                     "impacto": st.column_config.NumberColumn("Impacto na empresa (−10…+10)", min_value=-10, max_value=10),
+                      column_config={"prob": st.column_config.NumberColumn("Probabilidade", min_value=0.0, max_value=1.0, step=0.05, help="0–1; as probabilidades são normalizadas para somar 1."),
+                                     "impacto": st.column_config.NumberColumn("Impacto na empresa (−10…+10)", min_value=-10, max_value=10, help="−10 muito negativo … +10 muito positivo."),
                                      "descricao": st.column_config.TextColumn("Descrição", width="large")})
 st.session_state[key] = scen
 ev, sd = sc.expected_impact(scen)
@@ -52,7 +54,7 @@ with st.expander("🚦 Indicadores de alerta precoce sugeridos"):
     for r in scen.itertuples():
         st.markdown(f"**{r.nome}**: " + "; ".join(sc.EARLY_WARNINGS.get(r.nome, ["defina indicadores próprios"])))
 
-st.subheader("Opções × cenários (−10…+10)")
+st.subheader("Opções × cenários (−10…+10)", help=HELP["cen_opts"])
 okey = f"opts_{wl.id}"
 names = list(scen["nome"])
 if okey not in st.session_state or list(st.session_state[okey].columns[1:]) != names:

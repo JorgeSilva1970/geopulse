@@ -8,6 +8,7 @@ import streamlit as st
 
 from core import config, db
 from core.ai import agent
+from core.help_texts import HELP
 
 CSS = """
 <style>
@@ -30,7 +31,7 @@ def check_password() -> bool:
     if st.session_state.get("auth_ok"):
         return True
     st.title("🔒 GeoPulse")
-    pwd = st.text_input("Palavra-passe", type="password")
+    pwd = st.text_input("Palavra-passe", type="password", help=HELP["password"])
     if pwd and hmac.compare_digest(pwd, config.APP_PASSWORD):
         st.session_state["auth_ok"] = True
         st.rerun()
@@ -52,7 +53,7 @@ def watchlist_selector():
     with st.sidebar:
         st.markdown("### 🌐 Watchlist ativa")
         wid = st.selectbox("Conjunto de países", ids, index=ids.index(current),
-                           format_func=lambda i: next(w.name for w in wls if w.id == i), label_visibility="collapsed")
+                           format_func=lambda i: next(w.name for w in wls if w.id == i), label_visibility="collapsed", help=HELP["watchlist_sel"])
         st.session_state["wl_id"] = wid
         st.caption(f"BD: {db.db_kind()} · IA: {'✅ Claude' if config.ai_enabled() else '⚠️ sem chave'}")
     return db.get_watchlist(wid)
@@ -85,3 +86,14 @@ def ai_panel(module: str, data, wl, key: str):
             if st.button("💾 Guardar interpretação", key=f"save_{key}"):
                 db.save_analysis(key, f"Interpretação — {module}", out, wid=wl.id)
                 st.success("Guardado em Relatórios.")
+
+
+def guide(page: str):
+    """Caixa 'ℹ️ Como preencher esta página' (textos em core/help_texts.GUIDES)."""
+
+    from core.help_texts import GUIDES
+
+    if page in GUIDES:
+        with st.expander("ℹ️ Como preencher esta página", expanded=False):
+            st.markdown(GUIDES[page])
+            st.caption("Passe o rato sobre o ícone ❓ ao lado de cada campo para ver a legenda detalhada.")

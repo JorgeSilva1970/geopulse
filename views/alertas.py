@@ -2,6 +2,7 @@ import streamlit as st
 
 from core import alerts, db
 from views.common import note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🚨 Alertas executivos")
@@ -23,7 +24,7 @@ df = alerts.alerts_df(wl.id)
 if df.empty:
     st.info("Sem alertas. Recolha informação no Radar (ou aguarde o cron diário).")
     st.stop()
-estado = st.radio("Estado", ["todos", "novo", "visto", "tratado"], horizontal=True)
+estado = st.radio("Estado", ["todos", "novo", "visto", "tratado"], horizontal=True, help=HELP["alert_estado"])
 if estado != "todos":
     df = df[df["estado"] == estado]
 for r in df.itertuples():

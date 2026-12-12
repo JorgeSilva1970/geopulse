@@ -4,6 +4,7 @@ import streamlit as st
 
 from core import collector, db
 from core.analytics.risk_index import DEFAULT_WEIGHTS, LABELS, band
+from core.help_texts import HELP
 from core.countries import name
 from views.common import ai_panel, note, watchlist_selector
 
@@ -14,7 +15,7 @@ note("Índice composto 0–100 por país, com pesos ajustáveis. O <b>risco para
 
 with st.sidebar:
     st.markdown("### Pesos do índice")
-    w = {k: st.slider(LABELS[k], 0.0, 1.0, v, 0.05) for k, v in DEFAULT_WEIGHTS.items()}
+    w = {k: st.slider(LABELS[k], 0.0, 1.0, v, 0.05, help=HELP["risk_w"]) for k, v in DEFAULT_WEIGHTS.items()}
 
 df = collector.compute_risk(wl, w)
 df["país"] = df["iso3"].map(name)

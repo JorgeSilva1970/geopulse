@@ -6,6 +6,7 @@ from core import collector, db
 from core.countries import name
 from core.sources import gpr, worldbank
 from views.common import ai_panel, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("📈 Indicadores país")
@@ -39,7 +40,7 @@ if not wide.empty:
     st.dataframe(t.round(2), width="stretch")
 
     st.subheader("Comparação")
-    code = st.selectbox("Indicador", list(worldbank.INDICATORS), format_func=lambda c: worldbank.INDICATORS[c][0])
+    code = st.selectbox("Indicador", list(worldbank.INDICATORS), format_func=lambda c: worldbank.INDICATORS[c][0], help=HELP["ind_code"])
     s = wb[wb["code"] == code].copy()
     if not s.empty:
         s["ano"] = pd.to_numeric(s["period"])

@@ -7,13 +7,15 @@ from core.countries import name
 from core.engine import decision, doc_parser, report_render
 from core.industries import INDUSTRIES, OPERATION_TYPES
 from views import report_view
-from views.common import note, watchlist_selector
+from views.common import guide, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🗂️ Auditoria documental")
 note("Carregue <b>qualquer ficheiro</b> — BOM, lista de fornecedores ou clientes, faturas, extratos de ERP, contratos, propostas, "
      "cadernos de encargos, fotografias de guias aduaneiras. O GeoPulse extrai países, códigos HS, moedas, Incoterms e cláusulas "
      "sensíveis, calcula concentrações (HHI, gatilho DiversifyEU > 50%), tria entidades em listas de sanções e o agente emite o relatório.")
+guide("auditoria")
 
 SAMPLES = {
     "BOM eletrónica (CSV)": ("BOM_unidade_iberica.csv", (
@@ -32,9 +34,9 @@ SAMPLES = {
 }
 
 c1, c2 = st.columns([2, 1])
-up = c1.file_uploader("Ficheiro", type=["csv", "xlsx", "xls", "pdf", "docx", "txt", "md", "json", "xml", "png", "jpg", "jpeg", "webp"])
-sample = c2.selectbox("…ou documento de exemplo", ["—"] + list(SAMPLES))
-pasted = st.text_area("…ou cole texto (contrato, e-mail, lista)", height=110)
+up = c1.file_uploader("Ficheiro", type=["csv", "xlsx", "xls", "pdf", "docx", "txt", "md", "json", "xml", "png", "jpg", "jpeg", "webp"], help=HELP["aud_file"])
+sample = c2.selectbox("…ou documento de exemplo", ["—"] + list(SAMPLES), help=HELP["aud_sample"])
+pasted = st.text_area("…ou cole texto (contrato, e-mail, lista)", height=110, help=HELP["aud_paste"])
 
 doc = None
 if up is not None:
@@ -79,13 +81,13 @@ with st.form("aud"):
     a1, a2 = st.columns(2)
     ik = list(INDUSTRIES)
     industria = a1.selectbox("Indústria", ik, index=ik.index(wl.industry) if getattr(wl, "industry", "") in ik else 0,
-                             format_func=lambda k: INDUSTRIES[k]["label"])
+                             format_func=lambda k: INDUSTRIES[k]["label"], help=HELP["aud_industria"])
     ok = list(OPERATION_TYPES)
-    operacao = a2.selectbox("Contexto da operação", ok, index=ok.index("contrato_fornecimento"), format_func=lambda k: OPERATION_TYPES[k]["label"])
-    pergunta = st.text_input("Pergunta ou foco", "Identificar chokepoints, riscos de sanções/controlo de exportação, vulnerabilidades contratuais e plano de mitigação.")
+    operacao = a2.selectbox("Contexto da operação", ok, index=ok.index("contrato_fornecimento"), format_func=lambda k: OPERATION_TYPES[k]["label"], help=HELP["aud_operacao"])
+    pergunta = st.text_input("Pergunta ou foco", "Identificar chokepoints, riscos de sanções/controlo de exportação, vulnerabilidades contratuais e plano de mitigação.", help=HELP["aud_pergunta"])
     nomes = st.text_input("Entidades a triar (separadas por ;)",
-                          "; ".join(sorted(set(doc.supply["fornecedor"].dropna().astype(str)) - {""}))[:500] if doc.supply is not None else "")
-    web = st.toggle("Pesquisa web", value=config.ai_enabled(), disabled=not config.ai_enabled())
+                          "; ".join(sorted(set(doc.supply["fornecedor"].dropna().astype(str)) - {""}))[:500] if doc.supply is not None else "", help=HELP["aud_nomes"])
+    web = st.toggle("Pesquisa web", value=config.ai_enabled(), disabled=not config.ai_enabled(), help=HELP["web"])
     run = st.form_submit_button("🔬 Executar auditoria geoeconómica", type="primary")
 if run:
     req = decision.DecisionRequest(descricao=f"Auditoria do documento '{doc.filename}': {pergunta}", industria=industria,

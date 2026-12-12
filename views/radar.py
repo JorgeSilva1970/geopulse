@@ -8,6 +8,7 @@ from core.sources import reliefweb
 from core.sources.rss import SOURCE_GROUPS
 from core.sources.topics import EVENT_CATEGORIES
 from views.common import ai_panel, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("📡 Radar de informação (OSINT)")
@@ -17,17 +18,17 @@ note("Recolhe, para os países da watchlist, notícias dos <b>media globais</b> 
 
 with st.expander("⚙️ Recolha", expanded=True):
     c1, c2, c3 = st.columns(3)
-    days = c1.slider("Janela (dias)", 1, 30, 7)
-    gd = c1.checkbox("GDELT (media globais, 65+ línguas)", True)
-    tone = c1.checkbox("Tom médio GDELT por país", True)
-    gen = c2.checkbox("Google News (EN)", True)
-    gpt = c2.checkbox("Google News (PT)", False)
-    feeds = c2.checkbox("Feeds diretos (UN News, OMC)", True)
+    days = c1.slider("Janela (dias)", 1, 30, 7, help=HELP["rad_dias"])
+    gd = c1.checkbox("GDELT (media globais, 65+ línguas)", True, help=HELP["rad_gdelt"])
+    tone = c1.checkbox("Tom médio GDELT por país", True, help=HELP["rad_tone"])
+    gen = c2.checkbox("Google News (EN)", True, help=HELP["rad_gen"])
+    gpt = c2.checkbox("Google News (PT)", False, help=HELP["rad_gpt"])
+    feeds = c2.checkbox("Feeds diretos (UN News, OMC)", True, help=HELP["rad_feeds"])
     rw = c2.checkbox("ReliefWeb (ONU/ONG)", reliefweb.enabled(), disabled=not reliefweb.enabled(),
-                     help="Requer RELIEFWEB_APPNAME aprovado.")
+                     help=HELP["rad_rw"])
     groups = c3.multiselect("Fontes institucionais", list(SOURCE_GROUPS), default=list(SOURCE_GROUPS),
-                            format_func=lambda g: SOURCE_GROUPS[g]["label"])
-    sel = st.multiselect("Países a recolher agora", wl.countries, default=wl.countries, format_func=name)
+                            format_func=lambda g: SOURCE_GROUPS[g]["label"], help=HELP["rad_grupos"])
+    sel = st.multiselect("Países a recolher agora", wl.countries, default=wl.countries, format_func=name, help=HELP["rad_sel"])
     st.caption(f"Temas: {', '.join(wl.topics) or 'genéricos'} · ≈ {len(sel) * (6 + len(groups)) } pedidos; "
                "o GDELT limita a 1 pedido / 5 s, pelo que muitos países demoram alguns minutos.")
     b1, b2 = st.columns(2)
@@ -53,12 +54,12 @@ if arts.empty:
     st.stop()
 
 f1, f2, f3, f4, f5 = st.columns(5)
-fd = f1.slider("Últimos dias", 1, 60, 30)
-fs = f2.slider("Severidade mínima", 1, 5, 1)
-fc = f3.multiselect("Categorias", list(EVENT_CATEGORIES), format_func=EVENT_CATEGORIES.get)
-ft = f4.multiselect("Tipo de fonte", sorted(arts["source_type"].dropna().unique()))
-fn = f5.select_slider("Credibilidade mínima", options=[4, 3, 2, 1], value=4, format_func=lambda t: f"N{t}")
-q = st.text_input("🔎 Pesquisar no título/resumo")
+fd = f1.slider("Últimos dias", 1, 60, 30, help=HELP["rad_fd"])
+fs = f2.slider("Severidade mínima", 1, 5, 1, help=HELP["rad_fs"])
+fc = f3.multiselect("Categorias", list(EVENT_CATEGORIES), format_func=EVENT_CATEGORIES.get, help=HELP["rad_fc"])
+ft = f4.multiselect("Tipo de fonte", sorted(arts["source_type"].dropna().unique()), help=HELP["rad_ft"])
+fn = f5.select_slider("Credibilidade mínima", options=[4, 3, 2, 1], value=4, format_func=lambda t: f"N{t}", help=HELP["rad_fn"])
+q = st.text_input("🔎 Pesquisar no título/resumo", help=HELP["rad_q"])
 
 d = arts.copy()
 d["published"] = pd.to_datetime(d["published"])

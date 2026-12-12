@@ -5,7 +5,8 @@ from core.countries import GROUPS, label, options
 from core.engine import decision, doc_parser, report_render
 from core.industries import ACTIVITIES, INDUSTRIES, OPERATION_TYPES, URGENCY, default_sigma
 from views import report_view
-from views.common import note, watchlist_selector
+from views.common import guide, note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🎯 Simulador de decisão — Agente GeoPulse")
@@ -13,6 +14,7 @@ note("Descreva uma decisão — <b>compra, venda, investimento, contrato, rota, 
      "em qualquer indústria e área de gestão. O agente cruza chokepoints, risco-país, eventos do Radar, sanções, "
      "stress-test de margem e pesquisa atual, e emite um <b>Relatório de Alerta, Sugestão e Decisão Justificada</b> "
      "com fontes referenciadas por nível de credibilidade.")
+guide("decisao")
 
 PRESETS = {
     "Terras raras da China (automóvel)": dict(industria="automovel", atividades=["compras", "supply_chain"], operacao="compra_importacao",
@@ -42,7 +44,7 @@ PRESETS = {
 }
 
 pc = st.columns([3, 1])
-preset = pc[0].selectbox("Cenário rápido (opcional)", ["—"] + list(PRESETS))
+preset = pc[0].selectbox("Cenário rápido (opcional)", ["—"] + list(PRESETS), help=HELP["preset"])
 if pc[1].button("Carregar cenário", disabled=preset == "—"):
     st.session_state["dec_preset"] = PRESETS[preset]
     st.rerun()
@@ -52,32 +54,32 @@ with st.form("decisao"):
     c1, c2, c3 = st.columns(3)
     ind_keys = list(INDUSTRIES)
     ind_default = P.get("industria") or (wl.industry if getattr(wl, "industry", "") in INDUSTRIES else ind_keys[0])
-    industria = c1.selectbox("Indústria", ind_keys, index=ind_keys.index(ind_default), format_func=lambda k: INDUSTRIES[k]["label"])
+    industria = c1.selectbox("Indústria", ind_keys, index=ind_keys.index(ind_default), format_func=lambda k: INDUSTRIES[k]["label"], help=HELP["industria"])
     atividades = c2.multiselect("Áreas de gestão envolvidas", list(ACTIVITIES), default=P.get("atividades") or (wl.activities or [])[:3],
-                                format_func=lambda k: ACTIVITIES[k]["label"])
+                                format_func=lambda k: ACTIVITIES[k]["label"], help=HELP["atividades"])
     op_keys = list(OPERATION_TYPES)
     operacao = c3.selectbox("Tipo de operação", op_keys, index=op_keys.index(P.get("operacao", "compra_importacao")),
-                            format_func=lambda k: OPERATION_TYPES[k]["label"])
+                            format_func=lambda k: OPERATION_TYPES[k]["label"], help=HELP["operacao"])
     c4, c5, c6 = st.columns(3)
-    sede = c4.selectbox("Sede da organização", options(), index=options().index(getattr(wl, "hq", None) or "PRT"), format_func=label)
-    grp = c5.selectbox("Bloco contraparte (opcional)", ["—"] + list(GROUPS))
+    sede = c4.selectbox("Sede da organização", options(), index=options().index(getattr(wl, "hq", None) or "PRT"), format_func=label, help=HELP["sede"])
+    grp = c5.selectbox("Bloco contraparte (opcional)", ["—"] + list(GROUPS), help=HELP["bloco"])
     contrapartes = c5.multiselect("Países contraparte (origem/destino/trânsito)", options(),
-                                  default=P.get("contrapartes", []) + (GROUPS.get(grp, []) if grp != "—" else []), format_func=label)
+                                  default=P.get("contrapartes", []) + (GROUPS.get(grp, []) if grp != "—" else []), format_func=label, help=HELP["contrapartes"])
     urg_keys = list(URGENCY)
-    urgencia = c6.selectbox("Horizonte / urgência", urg_keys, index=urg_keys.index(P.get("urgencia", "tatica")), format_func=URGENCY.get)
+    urgencia = c6.selectbox("Horizonte / urgência", urg_keys, index=urg_keys.index(P.get("urgencia", "tatica")), format_func=URGENCY.get, help=HELP["urgencia"])
     descricao = st.text_area("Descrição da decisão (produto, códigos HS, quotas, rota, contraparte, tecnologia, montantes…)",
-                             value=P.get("desc", ""), height=120)
+                             value=P.get("desc", ""), height=120, help=HELP["descricao"])
     c7, c8, c9, c10 = st.columns(4)
-    valor = c7.number_input("Valor da operação (€)", min_value=0.0, value=float(P.get("valor") or 0), step=100_000.0)
-    omega_on = c8.checkbox("Conheço a quota dominante (ω)", value=P.get("omega") is not None)
-    omega = c8.slider("ω — quota do país/fornecedor dominante", 0.0, 1.0, float(P.get("omega") or 0.5), 0.01, disabled=not omega_on)
+    valor = c7.number_input("Valor da operação (€)", min_value=0.0, value=float(P.get("valor") or 0), step=100_000.0, help=HELP["valor"])
+    omega_on = c8.checkbox("Conheço a quota dominante (ω)", value=P.get("omega") is not None, help=HELP["omega_on"])
+    omega = c8.slider("ω — quota do país/fornecedor dominante", 0.0, 1.0, float(P.get("omega") or 0.5), 0.01, disabled=not omega_on, help=HELP["omega"])
     sigma = c9.slider("σ — substituibilidade", 1.1, 10.0, float(default_sigma(industria)), 0.1,
-                      help="Baixo = sem substitutos (EUV, terras raras); alto = commodity.")
-    hs = c10.text_input("Códigos HS/TARIC", value=P.get("hs", getattr(wl, "hs_codes", "") or ""))
-    nomes = st.text_input("Entidades a triar em listas de sanções (separadas por ;)", placeholder="Ex.: Fornecedor X Ltd; Banco Y")
+                      help=HELP["sigma"])
+    hs = c10.text_input("Códigos HS/TARIC", value=P.get("hs", getattr(wl, "hs_codes", "") or ""), help=HELP["hs"])
+    nomes = st.text_input("Entidades a triar em listas de sanções (separadas por ;)", placeholder="Ex.: Fornecedor X Ltd; Banco Y", help=HELP["nomes"])
     ficheiro = st.file_uploader("Anexar documento (opcional): contrato, BOM, faturas, proposta, fotografia de guia…",
-                                type=["csv", "xlsx", "xls", "pdf", "docx", "txt", "md", "json", "xml", "png", "jpg", "jpeg", "webp"])
-    web = st.toggle("Pesquisa web em tempo real", value=config.ai_enabled(), disabled=not config.ai_enabled())
+                                type=["csv", "xlsx", "xls", "pdf", "docx", "txt", "md", "json", "xml", "png", "jpg", "jpeg", "webp"], help=HELP["anexo"])
+    web = st.toggle("Pesquisa web em tempo real", value=config.ai_enabled(), disabled=not config.ai_enabled(), help=HELP["web"])
     go_btn = st.form_submit_button("⚡ Analisar com o agente GeoPulse", type="primary")
 
 if not config.ai_enabled():

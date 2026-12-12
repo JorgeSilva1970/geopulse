@@ -158,3 +158,23 @@ def test_migration_adds_columns(tmp_path):
     db._migrate(eng)
     cols = {c["name"] for c in sa.inspect(eng).get_columns("watchlists")}
     assert {"industry", "hq", "activities", "hs_codes", "alert_threshold"} <= cols
+
+
+def test_every_field_has_help():
+    """Todos os campos de entrada das páginas têm legenda (ícone ❓)."""
+    import ast
+    import glob
+
+    from core.help_texts import HELP
+    widgets = {"text_input", "text_area", "number_input", "slider", "select_slider", "selectbox", "multiselect",
+               "toggle", "checkbox", "radio", "file_uploader"}
+    missing = []
+    for f in glob.glob("views/*.py"):
+        for node in ast.walk(ast.parse(open(f, encoding="utf-8").read())):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in widgets:
+                kw = {k.arg: k.value for k in node.keywords}
+                if "help" not in kw:
+                    missing.append(f"{f}:{node.lineno}")
+                elif isinstance(kw["help"], ast.Subscript) and isinstance(kw["help"].slice, ast.Constant):
+                    assert kw["help"].slice.value in HELP, f"chave inexistente em {f}:{node.lineno}"
+    assert not missing, f"campos sem legenda: {missing}"

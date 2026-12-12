@@ -6,6 +6,7 @@ from core import db
 from core.credibility import TIER_LABELS
 from core.directory import DIRECTORY
 from views.common import note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("📚 Fontes credíveis & rastreabilidade")
@@ -16,9 +17,9 @@ note("Todas as afirmações dos relatórios são ligadas a fontes classificadas 
 d = pd.DataFrame(DIRECTORY)
 d["nivel_label"] = d["nivel"].map(TIER_LABELS)
 c1, c2, c3 = st.columns(3)
-fj = c1.multiselect("Jurisdição", sorted(d["jurisdicao"].unique()))
-fc = c2.multiselect("Categoria", sorted(d["categoria"].unique()))
-fn = c3.multiselect("Nível", sorted(d["nivel"].unique()), format_func=TIER_LABELS.get)
+fj = c1.multiselect("Jurisdição", sorted(d["jurisdicao"].unique()), help=HELP["fon_jur"])
+fc = c2.multiselect("Categoria", sorted(d["categoria"].unique()), help=HELP["fon_cat"])
+fn = c3.multiselect("Nível", sorted(d["nivel"].unique()), format_func=TIER_LABELS.get, help=HELP["fon_niv"])
 if fj:
     d = d[d["jurisdicao"].isin(fj)]
 if fc:

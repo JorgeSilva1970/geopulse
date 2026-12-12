@@ -6,6 +6,7 @@ from core import config, context, db, reports
 from core.ai import agent
 from core.countries import name
 from views.common import note, watchlist_selector
+from core.help_texts import HELP
 
 wl = watchlist_selector()
 st.title("🤖 Agente GeoPulse")
@@ -20,9 +21,9 @@ if not config.ai_enabled():
 with st.sidebar:
     st.markdown("### Opções do agente")
     web = st.toggle("Pesquisa web em tempo real", value=True,
-                    help="Usa a ferramenta de pesquisa web da API Claude para complementar o Radar (custo adicional).")
-    days = st.slider("Janela de eventos (dias)", 3, 60, 21)
-    focus_c = st.multiselect("Focar países", wl.countries, format_func=name)
+                    help=HELP["ag_web"])
+    days = st.slider("Janela de eventos (dias)", 3, 60, 21, help=HELP["ag_days"])
+    focus_c = st.multiselect("Focar países", wl.countries, format_func=name, help=HELP["ag_focus_c"])
 
 tab_b, tab_c = st.tabs(["📋 Briefing estratégico", "💬 Conversa com o agente"])
 
@@ -33,7 +34,7 @@ def ctx():
 with tab_b:
     focus = st.text_area("Pergunta de decisão / foco", placeholder="Ex.: Devemos transferir 30% das compras de ímanes "
                          "de terras raras da China para o Japão/Vietname nos próximos 12 meses? Qual o impacto das "
-                         "novas medidas DiversifyEU/ReadyEU?")
+                         "novas medidas DiversifyEU/ReadyEU?", help=HELP["ag_focus"])
     with st.expander("Ver contexto enviado ao agente"):
         st.text(ctx()[:15000])
     if st.button("🧠 Gerar briefing", type="primary"):
