@@ -1,0 +1,960 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "GeoPulse API",
+  "description": "Inteligência geoeconómica e apoio à decisão para todas as indústrias e áreas de gestão.",
+  "version": "2.0.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/meta": {
+   "get": {
+    "summary": "Meta",
+    "operationId": "meta_api_v1_meta_get",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/decision": {
+   "post": {
+    "summary": "Analyze Decision",
+    "operationId": "analyze_decision_api_v1_decision_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/audit": {
+   "post": {
+    "summary": "Audit Document",
+    "operationId": "audit_document_api_v1_audit_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_audit_document_api_v1_audit_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/reports/{aid}": {
+   "get": {
+    "summary": "Get Report",
+    "operationId": "get_report_api_v1_reports__aid__get",
+    "parameters": [
+     {
+      "name": "aid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Aid"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/reports/{aid}/pdf": {
+   "get": {
+    "summary": "Get Report Pdf",
+    "operationId": "get_report_pdf_api_v1_reports__aid__pdf_get",
+    "parameters": [
+     {
+      "name": "aid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Aid"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/stress-test": {
+   "post": {
+    "summary": "Stress Test",
+    "operationId": "stress_test_api_v1_stress_test_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StressIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/chokepoint": {
+   "get": {
+    "summary": "Chokepoint",
+    "operationId": "chokepoint_api_v1_chokepoint_get",
+    "parameters": [
+     {
+      "name": "omega",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "title": "Omega"
+      }
+     },
+     {
+      "name": "sigma",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "title": "Sigma"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/screening": {
+   "post": {
+    "summary": "Screening",
+    "operationId": "screening_api_v1_screening_post",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScreenIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/watchlists": {
+   "get": {
+    "summary": "Watchlists",
+    "operationId": "watchlists_api_v1_watchlists_get",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/watchlists/{wid}/risk": {
+   "get": {
+    "summary": "Watchlist Risk",
+    "operationId": "watchlist_risk_api_v1_watchlists__wid__risk_get",
+    "parameters": [
+     {
+      "name": "wid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Wid"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/watchlists/{wid}/events": {
+   "get": {
+    "summary": "Watchlist Events",
+    "operationId": "watchlist_events_api_v1_watchlists__wid__events_get",
+    "parameters": [
+     {
+      "name": "wid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Wid"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 14,
+       "title": "Days"
+      }
+     },
+     {
+      "name": "min_severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 1,
+       "title": "Min Severity"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/alerts": {
+   "get": {
+    "summary": "List Alerts",
+    "operationId": "list_alerts_api_v1_alerts_get",
+    "parameters": [
+     {
+      "name": "watchlist_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Watchlist Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sources": {
+   "get": {
+    "summary": "Sources",
+    "operationId": "sources_api_v1_sources_get",
+    "parameters": [
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Body_audit_document_api_v1_audit_post": {
+    "properties": {
+     "ficheiro": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Ficheiro"
+     },
+     "descricao": {
+      "type": "string",
+      "title": "Descricao",
+      "default": "Auditoria geoeconómica do documento"
+     },
+     "industria": {
+      "type": "string",
+      "title": "Industria",
+      "default": ""
+     },
+     "operacao": {
+      "type": "string",
+      "title": "Operacao",
+      "default": "outra"
+     },
+     "sede": {
+      "type": "string",
+      "title": "Sede",
+      "default": "PRT"
+     },
+     "nomes_contrapartes": {
+      "type": "string",
+      "title": "Nomes Contrapartes",
+      "default": ""
+     },
+     "pesquisa_web": {
+      "type": "boolean",
+      "title": "Pesquisa Web",
+      "default": true
+     },
+     "watchlist_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watchlist Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ficheiro"
+    ],
+    "title": "Body_audit_document_api_v1_audit_post"
+   },
+   "DecisionIn": {
+    "properties": {
+     "descricao": {
+      "type": "string",
+      "title": "Descricao",
+      "description": "Decisão a avaliar (produto, rota, contraparte, quotas…)"
+     },
+     "industria": {
+      "type": "string",
+      "title": "Industria",
+      "default": ""
+     },
+     "atividades": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Atividades",
+      "default": []
+     },
+     "operacao": {
+      "type": "string",
+      "title": "Operacao",
+      "default": "outra"
+     },
+     "sede": {
+      "type": "string",
+      "title": "Sede",
+      "default": "PRT"
+     },
+     "contrapartes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Contrapartes",
+      "description": "ISO3"
+     },
+     "nomes_contrapartes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Nomes Contrapartes",
+      "default": []
+     },
+     "urgencia": {
+      "type": "string",
+      "title": "Urgencia",
+      "default": "tatica"
+     },
+     "valor_eur": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor Eur"
+     },
+     "omega": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Omega"
+     },
+     "sigma": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sigma"
+     },
+     "codigos_hs": {
+      "type": "string",
+      "title": "Codigos Hs",
+      "default": ""
+     },
+     "pesquisa_web": {
+      "type": "boolean",
+      "title": "Pesquisa Web",
+      "default": true
+     },
+     "watchlist_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watchlist Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "descricao"
+    ],
+    "title": "DecisionIn"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ScreenIn": {
+    "properties": {
+     "nomes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Nomes"
+     },
+     "limiar": {
+      "type": "integer",
+      "title": "Limiar",
+      "default": 88
+     }
+    },
+    "type": "object",
+    "required": [
+     "nomes"
+    ],
+    "title": "ScreenIn"
+   },
+   "StressIn": {
+    "properties": {
+     "receita": {
+      "type": "number",
+      "title": "Receita",
+      "default": 10000000
+     },
+     "margem_ebit": {
+      "type": "number",
+      "title": "Margem Ebit",
+      "default": 0.1
+     },
+     "materiais_pct": {
+      "type": "number",
+      "title": "Materiais Pct",
+      "default": 0.45
+     },
+     "margem_contribuicao": {
+      "type": "number",
+      "title": "Margem Contribuicao",
+      "default": 0.35
+     },
+     "quota_input_pais": {
+      "type": "number",
+      "title": "Quota Input Pais",
+      "default": 0.6
+     },
+     "quota_vendas_pais": {
+      "type": "number",
+      "title": "Quota Vendas Pais",
+      "default": 0.2
+     },
+     "repasse_import": {
+      "type": "number",
+      "title": "Repasse Import",
+      "default": 0.3
+     },
+     "repasse_export": {
+      "type": "number",
+      "title": "Repasse Export",
+      "default": 0.5
+     },
+     "elasticidade_procura": {
+      "type": "number",
+      "title": "Elasticidade Procura",
+      "default": 1.5
+     },
+     "sigma": {
+      "type": "number",
+      "title": "Sigma",
+      "default": 2.0
+     },
+     "custo_capital": {
+      "type": "number",
+      "title": "Custo Capital",
+      "default": 0.08
+     }
+    },
+    "type": "object",
+    "title": "StressIn"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

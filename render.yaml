@@ -1,0 +1,87 @@
+# Blueprint Render — GeoPulse (web Streamlit + API FastAPI + cron diário + PostgreSQL)
+# Render → New → Blueprint → escolher o repositório GitHub. Preencher as variáveis marcadas "sync: false" no painel.
+databases:
+  - name: geopulse-db
+    databaseName: geopulse
+    plan: basic-256mb        # o plano free expira ao fim de 30 dias
+
+envVarGroups:
+  - name: geopulse-shared
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-5
+      - key: ANTHROPIC_FAST_MODEL
+        value: claude-haiku-5-5
+      - key: ANTHROPIC_WEB_SEARCH_TOOL
+        value: web_search_20250305
+
+services:
+  - type: web
+    name: geopulse
+    runtime: python
+    region: frankfurt
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - fromGroup: geopulse-shared
+      - key: DATABASE_URL
+        fromDatabase: { name: geopulse-db, property: connectionString }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: RELIEFWEB_APPNAME
+        sync: false
+      - key: OPENSANCTIONS_API_KEY
+        sync: false
+
+  - type: web
+    name: geopulse-api            # API REST para a app móvel (Kotlin) e integrações (ERP, BI)
+    runtime: python
+    region: frankfurt
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: geopulse-shared
+      - key: DATABASE_URL
+        fromDatabase: { name: geopulse-db, property: connectionString }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEOPULSE_API_TOKEN
+        generateValue: true
+      - key: OPENSANCTIONS_API_KEY
+        sync: false
+
+  - type: cron
+    name: geopulse-collector
+    runtime: python
+    region: frankfurt
+    schedule: "15 5 * * *"   # todos os dias às 05:15 UTC
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m jobs.collect
+    envVars:
+      - fromGroup: geopulse-shared
+      - key: DATABASE_URL
+        fromDatabase: { name: geopulse-db, property: connectionString }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEOPULSE_DAILY_BRIEFING
+        value: "0"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: ALERT_EMAIL_TO
+        sync: false
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      - key: APP_URL
+        sync: false

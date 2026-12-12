@@ -1,0 +1,1 @@
+"""Modelos analíticos do GeoPulse."""
