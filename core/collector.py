@@ -1,6 +1,7 @@
 """Orquestração da recolha (usada pela página Radar e pelo cron job do Render)."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -10,6 +11,8 @@ from . import config, db
 from .ai import agent
 from .analytics import risk_index
 from .sources import gdelt, gpr, reliefweb, rss, worldbank
+
+log = logging.getLogger(__name__)
 
 Progress = Callable[[float, str], None]
 
@@ -26,9 +29,13 @@ class CollectOptions:
     tone: bool = True
 
 
+_GDELT_CIRCUIT_THRESHOLD = 3  # desativa GDELT após este nº de falhas no mesmo job
+
+
 def collect_news(countries: list[str], topics: list[str], opts: CollectOptions,
                  progress: Progress | None = None) -> dict:
     report = {"novos": 0, "erros": []}
+    gdelt_failures = 0
     steps = max(1, len(countries))
     for k, iso in enumerate(countries):
         if progress:
@@ -41,8 +48,13 @@ def collect_news(countries: list[str], topics: list[str], opts: CollectOptions,
             except Exception as exc:  # noqa: BLE001 — uma fonte em falha não pára a recolha
                 report["erros"].append(f"{iso} · {label}: {str(exc)[:140]}")
 
-        if opts.gdelt:
+        if opts.gdelt and gdelt_failures < _GDELT_CIRCUIT_THRESHOLD:
+            prev = len(report["erros"])
             run("GDELT", gdelt.fetch_articles, iso, topics, f"{opts.days}d")
+            if len(report["erros"]) > prev:
+                gdelt_failures += 1
+                if gdelt_failures >= _GDELT_CIRCUIT_THRESHOLD:
+                    log.warning("GDELT: %d falhas — API indisponível, desativada para o resto do job", gdelt_failures)
         if opts.google_en:
             run("Google News EN", rss.google_news, iso, topics, "en", opts.days)
         if opts.google_pt:
@@ -51,7 +63,7 @@ def collect_news(countries: list[str], topics: list[str], opts: CollectOptions,
             run(rss.SOURCE_GROUPS[g]["label"], rss.institutional, iso, g, topics, max(opts.days, 30))
         if opts.reliefweb and reliefweb.enabled():
             run("ReliefWeb", reliefweb.fetch, iso)
-        if opts.tone:
+        if opts.tone and gdelt_failures < _GDELT_CIRCUIT_THRESHOLD:
             try:
                 tl = gdelt.fetch_timeline(iso, topics, "1month", "timelinetone")
                 if not tl.empty:
@@ -60,6 +72,9 @@ def collect_news(countries: list[str], topics: list[str], opts: CollectOptions,
                                                       "period": pd.Timestamp.now("UTC").strftime("%Y-%m-%d"),
                                                       "value": float(tl["value"].tail(14).mean())}]), "GDELT")
             except Exception as exc:  # noqa: BLE001
+                gdelt_failures += 1
+                if gdelt_failures >= _GDELT_CIRCUIT_THRESHOLD:
+                    log.warning("GDELT: %d falhas — API indisponível, desativada para o resto do job", gdelt_failures)
                 report["erros"].append(f"{iso} · tom GDELT: {str(exc)[:140]}")
         for b in batches:
             report["novos"] += db.upsert_articles(b)

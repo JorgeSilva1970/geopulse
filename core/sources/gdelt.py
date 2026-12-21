@@ -36,7 +36,7 @@ def fetch_articles(iso3: str, topics: list[str] | None = None, timespan: str = "
                    max_records: int = 50) -> list[dict]:
     params = {"query": _query(iso3, topics), "mode": "artlist", "format": "json",
               "maxrecords": max_records, "timespan": timespan, "sort": "datedesc"}
-    r = get(BASE, params=params)
+    r = get(BASE, params=params, max_retries=1)
     r.raise_for_status()
     try:
         data = r.json()
@@ -54,7 +54,7 @@ def fetch_timeline(iso3: str, topics: list[str] | None = None, timespan: str = "
                    mode: str = "timelinetone") -> pd.DataFrame:
     """mode: timelinetone (tom médio) | timelinevolraw (nº artigos)."""
     params = {"query": _query(iso3, topics), "mode": mode, "format": "json", "timespan": timespan}
-    r = get(BASE, params=params)
+    r = get(BASE, params=params, max_retries=1)
     r.raise_for_status()
     try:
         data = r.json()
