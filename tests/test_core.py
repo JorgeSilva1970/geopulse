@@ -178,3 +178,21 @@ def test_every_field_has_help():
                 elif isinstance(kw["help"], ast.Subscript) and isinstance(kw["help"].slice, ast.Constant):
                     assert kw["help"].slice.value in HELP, f"chave inexistente em {f}:{node.lineno}"
     assert not missing, f"campos sem legenda: {missing}"
+
+
+def test_malformed_model_report_does_not_break_outputs():
+    """O modelo pode devolver texto onde se esperam objetos: ecrã/Markdown/PDF não podem falhar."""
+    from unittest import mock
+
+    from core import config
+    from core.engine import decision, report_render
+    from core.pdf_report import build
+    bad = {"nivel_alerta": "ALTO", "score_risco": "70", "sintese_executiva": "x", "factos_chave": ["facto em texto"],
+           "matriz_impacto": ["Tarifas: risco elevado"], "chokepoint": "texto", "alternativas": [{"opcao": "A", "pontuacao": "7,5"}, "B"],
+           "estrategia": "aceitar", "plano_acao": {"imediato_0_30d": ["Rever contratos"]}, "alertas_precoces": ["GTA"],
+           "incertezas": "y", "fontes_usadas": ["1", "x"], "fontes_adicionais": ["https://exemplo.pt"]}
+    with mock.patch.object(config, "ai_enabled", lambda: True), mock.patch.object(decision, "structure", lambda *a, **k: dict(bad)):
+        rep = decision.analyze(decision.DecisionRequest(descricao="teste", pesquisa_web=False))
+    assert rep["nivel_alerta"] == "ELEVADO" and rep["factos_chave"][0]["facto"] == "facto em texto"
+    assert rep["alternativas"][0]["pontuacao"] == 7.5 and rep["plano_acao"]["imediato_0_30d"][0]["acao"] == "Rever contratos"
+    assert "facto em texto" in report_render.to_markdown(rep) and build(rep)[:4] == b"%PDF"

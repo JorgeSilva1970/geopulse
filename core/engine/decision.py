@@ -398,6 +398,73 @@ def jsonable(o):
     return o
 
 
+def normalize_report(rep: dict) -> dict:
+    """Garante a forma do relatório devolvido pelo modelo (o LLM pode devolver texto onde se esperam objetos,
+    números como texto ou secções em falta). Depois disto, ecrã, Markdown, PDF e API recebem sempre o mesmo formato."""
+    rep = dict(rep or {})
+
+    def num(v, default=0.0):
+        try:
+            return float(str(v).replace(",", "."))
+        except (TypeError, ValueError):
+            return default
+
+    def ids(v):
+        out = []
+        for x in v if isinstance(v, list) else ([v] if v not in (None, "") else []):
+            try:
+                out.append(int(x))
+            except (TypeError, ValueError):
+                continue
+        return out
+
+    def objs(v, text_key, defaults):
+        items = v if isinstance(v, list) else ([v] if v else [])
+        out = []
+        for it in items:
+            if isinstance(it, dict):
+                out.append({**defaults, **it})
+            elif it not in (None, ""):
+                out.append({**defaults, text_key: str(it)})
+        return out
+
+    rep["factos_chave"] = objs(rep.get("factos_chave"), "facto", {"facto": "", "fontes": [], "natureza": "inferência"})
+    rep["matriz_impacto"] = objs(rep.get("matriz_impacto"), "dimensao",
+                                 {"dimensao": "", "probabilidade": 3, "impacto": 3, "analise": "", "fontes": []})
+    for m in rep["matriz_impacto"]:
+        m["probabilidade"] = int(min(5, max(1, num(m.get("probabilidade"), 3))))
+        m["impacto"] = int(min(5, max(1, num(m.get("impacto"), 3))))
+    for sec in ("factos_chave", "matriz_impacto"):
+        for it in rep[sec]:
+            it["fontes"] = ids(it.get("fontes"))
+    rep["alternativas"] = objs(rep.get("alternativas"), "opcao", {k: "" for k in (
+        "opcao", "arquetipo", "pros", "contras", "custo", "reversibilidade", "horizonte")} | {"pontuacao": 0})
+    for a in rep["alternativas"]:
+        a["pontuacao"] = num(a.get("pontuacao"))
+    rep["alertas_precoces"] = objs(rep.get("alertas_precoces"), "indicador", {"indicador": "", "gatilho": "", "acao": ""})
+    rep["fontes_adicionais"] = [x for x in objs(rep.get("fontes_adicionais"), "url", {"titulo": "", "url": ""}) if x.get("url")]
+    rep["fontes_usadas"] = ids(rep.get("fontes_usadas"))
+    inc = rep.get("incertezas")
+    rep["incertezas"] = [str(x) for x in inc] if isinstance(inc, list) else ([str(inc)] if inc else [])
+    pa = rep.get("plano_acao") if isinstance(rep.get("plano_acao"), dict) else {}
+    rep["plano_acao"] = {k: objs(pa.get(k), "acao", {"acao": "", "responsavel": "—"})
+                         for k in ("imediato_0_30d", "tatico_3_6m", "estrutural_12m")}
+    ch = rep.get("chokepoint") if isinstance(rep.get("chokepoint"), dict) else {"avaliacao": str(rep.get("chokepoint") or "")}
+    crit = ch.get("criterios_geodep")
+    ch["criterios_geodep"] = [str(x) for x in crit] if isinstance(crit, list) else ([str(crit)] if crit else [])
+    ch.setdefault("avaliacao", "")
+    ch.setdefault("estado_mecanismos_ue", "")
+    rep["chokepoint"] = ch
+    e = rep.get("estrategia") if isinstance(rep.get("estrategia"), dict) else {"justificacao": str(rep.get("estrategia") or "")}
+    rep["estrategia"] = {"arquetipo": "", "tipo_jogo": "", "natureza_choque": "Incerto", "justificacao": "", **e}
+    if rep.get("nivel_alerta") not in ("CRÍTICO", "ELEVADO", "MODERADO", "CONTROLADO"):
+        rep["nivel_alerta"] = "ELEVADO"
+    rep["score_risco"] = min(100.0, max(0.0, num(rep.get("score_risco"), 50.0)))
+    rep["sintese_executiva"] = str(rep.get("sintese_executiva") or "")
+    rep["decisao_recomendada"] = str(rep.get("decisao_recomendada") or "ADIAR / REAVALIAR")
+    return rep
+
+
 # ----------------------------------------------------------------------------- orquestração
 def analyze(req: DecisionRequest, doc: doc_parser.ParsedDoc | None = None, progress: Progress | None = None) -> dict:
     say = progress or (lambda m: None)
@@ -420,6 +487,8 @@ def analyze(req: DecisionRequest, doc: doc_parser.ParsedDoc | None = None, progr
     else:
         catalog = build_catalog(pa, web, req)
         rep = local_report(req, pa, catalog)
+
+    rep = normalize_report(rep)
 
     # pós-processamento: fontes verificadas, scores
     by_id = {s["id"]: s for s in catalog}
