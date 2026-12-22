@@ -66,8 +66,8 @@ with right:
     st.subheader("Ranking")
     if not last.empty:
         t = last.sort_values("company_risk" if last["company_risk"].notna().any() else "score", ascending=False)
-        st.dataframe(pd.DataFrame({"País": t["iso3"].map(name), "Risco país": t["score"].round(0),
-                                   "Risco empresa": t["company_risk"].round(0), "Nível": t["score"].map(band)}),
+        st.dataframe(pd.DataFrame({"País": t["iso3"].map(name), "Risco país": pd.to_numeric(t["score"], errors="coerce").round(0),
+                                   "Risco empresa": pd.to_numeric(t["company_risk"], errors="coerce").round(0), "Nível": t["score"].map(band)}),
                      hide_index=True, width="stretch", height=380,
                      column_config={"Risco país": st.column_config.NumberColumn(width="small"),
                                     "Risco empresa": st.column_config.NumberColumn(width="small")})
