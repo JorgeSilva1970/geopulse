@@ -423,12 +423,17 @@ def analyze(req: DecisionRequest, doc: doc_parser.ParsedDoc | None = None, progr
 
     # pós-processamento: fontes verificadas, scores
     by_id = {s["id"]: s for s in catalog}
-    used = [i for i in rep.get("fontes_usadas", []) if i in by_id]
+    fontes_usadas = rep.get("fontes_usadas", [])
+    used = [i for i in (fontes_usadas if isinstance(fontes_usadas, list) else []) if i in by_id]
     for sec in ("factos_chave", "matriz_impacto"):
         for item in rep.get(sec, []):
+            if not isinstance(item, dict):
+                continue
             used += [i for i in item.get("fontes", []) or [] if i in by_id]
     fontes = [{**by_id[i], "verificada": True} for i in dict.fromkeys(used)]
     for extra in rep.get("fontes_adicionais", []) or []:
+        if not isinstance(extra, dict):
+            continue
         t = tier(extra.get("url", ""))
         fontes.append({"id": None, "titulo": extra.get("titulo"), "url": extra.get("url"), "editor": domain(extra.get("url", "")),
                        "nivel": t, "nivel_label": tier_label(t), "origem": "indicada pelo modelo", "verificada": False})
